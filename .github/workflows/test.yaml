@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
       - name: Check NVIDIA SMI
         run: nvidia-smi
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true # "auto" is `false` on non-GitHub runners
       - name: Run tests in all hatch environments
