@@ -25,9 +25,13 @@ from ._core import ndarray as ndarray
 from ._core._kernel import ufunc as ufunc
 from ._core.core import _DType, _Generic, _NDArray, _Shape
 from ._creation.basic import empty as empty
+from ._creation.basic import empty_like as empty_like
 from ._creation.basic import full as full
+from ._creation.basic import full_like as full_like
 from ._creation.basic import ones as ones
+from ._creation.basic import ones_like as ones_like
 from ._creation.basic import zeros as zeros
+from ._creation.basic import zeros_like as zeros_like
 from ._creation.from_data import array as array
 from ._creation.from_data import asarray as asarray
 from ._creation.from_data import ascontiguousarray as ascontiguousarray
