@@ -3,7 +3,7 @@ from typing import Literal, overload
 
 import numpy as np
 from numpy.typing import DTypeLike
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from cupy import ndarray
 from cupy._core.core import _Integer, _NDArray, _Slice
@@ -51,6 +51,7 @@ class _compressed_sparse_matrix[ScalarT: _SpScalar = _SpScalar](_spbase[ScalarT]
     @property
     def data(self) -> ndarray[tuple[int], np.dtype[ScalarT]]: ...  # property, so `ScalarT` stays covariant
     @property
+    @override
     def format(self) -> Literal["csr", "csc"]: ...
     @overload
     def __getitem__(self, key: tuple[int, int]) -> ndarray[tuple[()], np.dtype[ScalarT]]: ...
