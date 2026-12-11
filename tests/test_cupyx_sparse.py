@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 import sys
-from typing import TypeAlias
+from typing import Literal, TypeAlias
 
 import numpy as np
 import pytest
@@ -83,6 +83,8 @@ def test_spmatrix_attrs(coo: cps.coo_matrix) -> None:
     assert m.shape == (2, 3)
     assert_type(m.ndim, int)
     assert m.ndim == 2
+    assert_type(m.format, Literal["csr", "csc", "coo", "dia"])
+    assert m.format == "coo"
 
 
 def test_formats(csr: cps.csr_matrix, csc: cps.csc_matrix, coo: cps.coo_matrix) -> None:
