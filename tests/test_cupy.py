@@ -334,7 +334,7 @@ def test_full() -> None:
     assert_type(cp.full([2, 3], 1, dtype=np.int8), cp.ndarray[tuple[int, ...], np.dtype[np.int8]])
     assert_type(cp.full_like(x, 2), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
     assert_type(cp.full_like(x, 2, dtype=np.int8), cp.ndarray[tuple[int, int], np.dtype[np.int8]])
-    assert cp.full_like(x, 2, shape=(4,)).shape == (4,)
+    assert cp.full_like(x, 2, order="C", subok=None, shape=(4,)).shape == (4,)
 
 
 def test_ones() -> None:
@@ -344,7 +344,9 @@ def test_ones() -> None:
     assert_type(cp.ones(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert isinstance(cp.ones(3), cp.ndarray)
     assert_type(cp.ones_like(x), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
-    assert cp.ones_like(x, dtype="int8").dtype == np.int8
+    o = cp.ones_like(x, dtype="int8", order="C", subok=None, shape=[4])
+    assert o.dtype == np.int8
+    assert o.shape == (4,)
 
 
 def test_zeros() -> None:
@@ -357,6 +359,7 @@ def test_zeros() -> None:
     z = cp.zeros_like(x, dtype=np.float32)
     assert_type(z, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
     assert z.dtype == np.float32
+    assert cp.zeros_like(x, order="A", subok=None, shape=(3, 2)).shape == (3, 2)
 
 
 def test_empty() -> None:
@@ -366,6 +369,9 @@ def test_empty() -> None:
     assert_type(cp.empty(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert cp.empty(3).dtype == np.float64
     assert_type(cp.empty_like(x), cp.ndarray[tuple[int, int], np.dtype[np.uint32]])
+    e = cp.empty_like(x, dtype=np.int8, order="F", subok=None)
+    assert_type(e, cp.ndarray[tuple[int, int], np.dtype[np.int8]])
+    assert e.flags.f_contiguous
     assert_type(cp.empty_like(x, shape=3), cp.ndarray)
 
 
