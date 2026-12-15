@@ -16,9 +16,21 @@ else:
     from typing_extensions import assert_type
 
 # `np.generic` etc. have `Any` type parameters
-Scalar: TypeAlias = (  # strings, as `np.dtype[A | B]` isn’t subscriptable at runtime
-    "np.bool | np.int8 | np.int16 | np.int32 | np.int64 | np.uint8 | np.uint16 | np.uint32 | np.uint64"
-    " | np.float16 | np.float32 | np.float64 | np.complex64 | np.complex128"
+Scalar: TypeAlias = (
+    np.bool
+    | np.int8
+    | np.int16
+    | np.int32
+    | np.int64
+    | np.uint8
+    | np.uint16
+    | np.uint32
+    | np.uint64
+    | np.float16
+    | np.float32
+    | np.float64
+    | np.complex64
+    | np.complex128
 )
 SpScalar: TypeAlias = np.bool | np.float32 | np.float64 | np.complex64 | np.complex128
 
@@ -74,8 +86,8 @@ def test_init_scalar_type(dense: cp.ndarray, csr: cps.csr_matrix) -> None:
     assert from_parts.dtype == np.float32
 
 
-def test_spmatrix_attrs(coo: cps.coo_matrix) -> None:
-    m: cps.spmatrix = coo
+def test_spmatrix_attrs(coo: cps.spmatrix) -> None:  # base class type: a local annotation would get narrowed
+    m = coo
     assert isinstance(m, cps.spmatrix)
     assert_type(m.dtype, np.dtype[SpScalar])
     assert m.dtype == np.float32
@@ -161,9 +173,12 @@ def test_array_function(csr: cps.csr_matrix) -> None:
 # scipy’s classes are only subscriptable at runtime in newer versions
 def test_get(coo: cps.coo_matrix, csr: cps.csr_matrix, csc: cps.csc_matrix) -> None:
     stream = cupy.cuda.Stream()
-    m: cps.spmatrix = coo
-    assert_type(m.get(stream), "sps.spmatrix[SpScalar]")
-    assert isinstance(m.get(stream), sps.spmatrix)
+
+    def check(m: cps.spmatrix) -> None:  # base class type: a local annotation would get narrowed
+        assert_type(m.get(stream), "sps.spmatrix[SpScalar]")
+        assert isinstance(m.get(stream), sps.spmatrix)
+
+    check(coo)
     assert_type(coo.get(stream=stream), "sps.coo_matrix[SpScalar]")
     assert isinstance(coo.get(stream=stream), sps.coo_matrix)
     assert_type(csr.get(stream=stream), "sps.csr_matrix[SpScalar]")
@@ -240,7 +255,8 @@ def test_vstack(csr: cps.csr_matrix, csc: cps.csc_matrix) -> None:
 def test_issparse(dense: cp.ndarray, csr: cps.csr_matrix, coo: cps.coo_matrix) -> None:
     def check(x: cp.ndarray | cps.csr_matrix) -> cp.ndarray | cps.csr_matrix:
         if cps.issparse(x):
-            assert_type(x, cps.csr_matrix)
+            # not `assert_type`: ty narrows to `(ndarray & spmatrix) | csr_matrix`, a class can technically subclass both
+            _sparse: cps.spmatrix = x
             return x
         assert_type(x, cp.ndarray)
         return x

@@ -40,7 +40,7 @@ test = [
   "typing-extensions; python_version<'3.11'", # `assert_type`
   "zarr",
 ]
-typecheck = [ "mypy" ]
+typecheck = [ "mypy", "pyrefly", "ty" ]
 
 [tool.hatch]
 version.source = "vcs"
@@ -54,7 +54,7 @@ envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-gro
 envs.hatch-check-fmt.dependencies = [ "prek" ]
 envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
 envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
-envs.hatch-check-types.scripts.check = [ "mypy" ]
+envs.hatch-check-types.scripts.check = [ "mypy", "ty check", "pyrefly check" ]
 envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
 envs.hatch-test.post-install-commands = [ "python ci/install-cupy.py" ]
 envs.hatch-test.matrix = [
@@ -140,9 +140,16 @@ enable_error_code = [
 strict = true
 overrides = [ { module = [ "h5py", "h5py.*" ], follow_untyped_imports = true, implicit_reexport = true } ]
 
+[tool.pyrefly]
+python-version = "3.13"
+project-includes = [ "ci", "src", "tests" ]
+
 [tool.ty]
+src.include = [ "ci", "src", "tests" ]
 # stubs use 3.13 syntax (ty has no per-file version), and `requires-python` would make it assume 3.10
 environment.python-version = "3.13"
+# narrowing yields e.g. `csr_matrix & ~csc_matrix` (non-final classes could share a subclass), which `assert_type` can’t spell
+rules.assert-type-unspellable-subtype = "ignore"
 
 [tool.pytest]
 addopts = [

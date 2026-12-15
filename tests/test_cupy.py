@@ -22,9 +22,21 @@ if TYPE_CHECKING:  # stub-only class
     from cupy._core._kernel import _UFunc_Nin1_Nout1
 
 # `np.generic` etc. have `Any` type parameters
-Scalar: TypeAlias = (  # strings, as `np.dtype[A | B]` isn’t subscriptable at runtime
-    "np.bool | np.int8 | np.int16 | np.int32 | np.int64 | np.uint8 | np.uint16 | np.uint32 | np.uint64"
-    " | np.float16 | np.float32 | np.float64 | np.complex64 | np.complex128"
+Scalar: TypeAlias = (
+    np.bool
+    | np.int8
+    | np.int16
+    | np.int32
+    | np.int64
+    | np.uint8
+    | np.uint16
+    | np.uint32
+    | np.uint64
+    | np.float16
+    | np.float32
+    | np.float64
+    | np.complex64
+    | np.complex128
 )
 
 
@@ -45,7 +57,7 @@ def no_accelerators() -> Generator[None, None, None]:
 
 def test_ndarray_init(a: cp.ndarray) -> None:
     x = cp.ndarray((2, 3), dtype=np.float32, strides=None, order="F")
-    assert_type(x, cp.ndarray[tuple[int, int], np.dtype[Scalar]])
+    _x: cp.ndarray[tuple[int, int], np.dtype[Scalar]] = x  # assignability check
     assert isinstance(x, cp.ndarray)
     assert x.shape == (2, 3)
     assert_type(cp.ndarray(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
@@ -122,7 +134,7 @@ def test_ndarray_dunders(a: cp.ndarray) -> None:
     assert isinstance(a % 2, cp.ndarray)
     assert_type(int(a[0, 1]), int)
     assert int(a[0, 1]) == 1
-    assert_type(float(a[0, 1]), float)
+    _float: float = float(a[0, 1])  # assignability check: ty infers `float`, not `float | int`
     assert float(a[0, 1]) == 1.0
     i = a.astype(np.int64)
     assert_type(~i, cp.ndarray)
@@ -215,7 +227,7 @@ def test_ndarray_max(a: cp.ndarray) -> None:
     assert y.shape == (3,)
     out = cp.empty((1, 3), dtype=np.float32)
     z = a.max(axis=0, out=out, keepdims=True)
-    assert_type(z, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _z: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = z  # assignability check
     assert z is out
 
 
@@ -242,7 +254,7 @@ def test_ndarray_min(a: cp.ndarray) -> None:
     assert y.shape == (3,)
     out = cp.empty((1, 3), dtype=np.float32)
     z = a.min(axis=0, out=out, keepdims=True)
-    assert_type(z, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _z: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = z  # assignability check
     assert z is out
 
 
@@ -267,7 +279,7 @@ def test_ndarray_reduction_shapes() -> None:
     assert b.all(axis=1).shape == (2,)
     assert_type(b.argmin(axis=1, dtype=np.int32), cp.ndarray[tuple[int], np.dtype[np.int32]])
     assert b.argmin(axis=1, dtype=np.int32).dtype == np.int32
-    assert_type(b.min(axis=(0, 1), keepdims=True), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _min: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = b.min(axis=(0, 1), keepdims=True)  # assignability check
     assert b.min(axis=(0, 1), keepdims=True).shape == (1, 1)
     assert_type(b.sum(axis=0), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert_type(b.sum(dtype=np.float64), cp.ndarray[tuple[()], np.dtype[np.float64]])
@@ -283,7 +295,7 @@ def test_ndarray_reduction_shapes() -> None:
 
 
 def test_ndarray_shape_methods(a: cp.ndarray) -> None:
-    assert_type(a.reshape((3, 2)), cp.ndarray[tuple[int, int], np.dtype[Scalar]])
+    _reshape: cp.ndarray[tuple[int, int], np.dtype[Scalar]] = a.reshape((3, 2))  # assignability check
     assert a.reshape((3, 2)).shape == (3, 2)
     assert_type(a.reshape(6), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert a.reshape(6).shape == (6,)
@@ -316,7 +328,7 @@ def test_ndarray_flat(a: cp.ndarray) -> None:
 def test_ndarray_sum(a: cp.ndarray) -> None:
     out = cp.ndarray((3,), dtype=np.float64)
     x = a.sum(axis=0, dtype=np.float64, out=out, keepdims=False)
-    assert_type(x, cp.ndarray[tuple[int], np.dtype[Scalar]])
+    _x: cp.ndarray[tuple[int], np.dtype[Scalar]] = x  # assignability check
     assert x is out
     total = a.sum()
     assert_type(total, cp.ndarray[tuple[()], np.dtype[Scalar]])
@@ -325,25 +337,26 @@ def test_ndarray_sum(a: cp.ndarray) -> None:
 
 def test_full() -> None:
     x = cp.full((2, 3), 1.5, dtype=np.float32, order="F")
-    assert_type(x, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _x: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = x  # assignability check
     assert x.dtype == np.float32
     y = cp.full(3, cp.asarray(2))
     assert_type(y, cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert y.shape == (3,)
     assert_type(cp.full(3, 1, dtype="int32"), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert_type(cp.full([2, 3], 1, dtype=np.int8), cp.ndarray[tuple[int, ...], np.dtype[np.int8]])
-    assert_type(cp.full_like(x, 2), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
-    assert_type(cp.full_like(x, 2, dtype=np.int8), cp.ndarray[tuple[int, int], np.dtype[np.int8]])
+    # assignability checks:
+    _full_like: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = cp.full_like(x, 2)
+    _full_like_i8: cp.ndarray[tuple[int, int], np.dtype[np.int8]] = cp.full_like(x, 2, dtype=np.int8)
     assert cp.full_like(x, 2, order="C", subok=None, shape=(4,)).shape == (4,)
 
 
 def test_ones() -> None:
     x = cp.ones((2, 3), dtype=np.float32, order="F")
-    assert_type(x, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _x: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = x  # assignability check
     assert x.dtype == np.float32
     assert_type(cp.ones(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert isinstance(cp.ones(3), cp.ndarray)
-    assert_type(cp.ones_like(x), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _ones_like: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = cp.ones_like(x)  # assignability check
     o = cp.ones_like(x, dtype="int8", order="C", subok=None, shape=[4])
     assert o.dtype == np.int8
     assert o.shape == (4,)
@@ -351,26 +364,26 @@ def test_ones() -> None:
 
 def test_zeros() -> None:
     x = cp.zeros((2, 3), dtype=np.dtype(np.int64), order="F")
-    assert_type(x, cp.ndarray[tuple[int, int], np.dtype[np.int64]])
+    _x: cp.ndarray[tuple[int, int], np.dtype[np.int64]] = x  # assignability check
     assert x.dtype == np.int64
     assert_type(cp.zeros(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert_type(cp.zeros([2, 3]), cp.ndarray)
     assert cp.zeros(3).dtype == np.float64
     z = cp.zeros_like(x, dtype=np.float32)
-    assert_type(z, cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    _z: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = z  # assignability check
     assert z.dtype == np.float32
     assert cp.zeros_like(x, order="A", subok=None, shape=(3, 2)).shape == (3, 2)
 
 
 def test_empty() -> None:
     x = cp.empty((2, 3), dtype=np.uint32, order="F")
-    assert_type(x, cp.ndarray[tuple[int, int], np.dtype[np.uint32]])
+    _x: cp.ndarray[tuple[int, int], np.dtype[np.uint32]] = x  # assignability check
     assert x.dtype == np.uint32
     assert_type(cp.empty(3), cp.ndarray[tuple[int], np.dtype[Scalar]])
     assert cp.empty(3).dtype == np.float64
-    assert_type(cp.empty_like(x), cp.ndarray[tuple[int, int], np.dtype[np.uint32]])
+    _empty_like: cp.ndarray[tuple[int, int], np.dtype[np.uint32]] = cp.empty_like(x)  # assignability check
     e = cp.empty_like(x, dtype=np.int8, order="F", subok=None)
-    assert_type(e, cp.ndarray[tuple[int, int], np.dtype[np.int8]])
+    _e: cp.ndarray[tuple[int, int], np.dtype[np.int8]] = e  # assignability check
     assert e.flags.f_contiguous
     assert_type(cp.empty_like(x, shape=3), cp.ndarray)
 
@@ -459,7 +472,7 @@ def test_array_equal(a: cp.ndarray) -> None:
 
 def test_broadcast_to(a: cp.ndarray) -> None:
     x = cp.broadcast_to(a, (4, 2, 3))
-    assert_type(x, cp.ndarray[tuple[int, int, int], np.dtype[Scalar]])
+    _x: cp.ndarray[tuple[int, int, int], np.dtype[Scalar]] = x  # assignability check
     assert x.shape == (4, 2, 3)
     assert_type(cp.broadcast_to(cp.zeros(1, dtype=np.int8), 3), cp.ndarray[tuple[int], np.dtype[np.int8]])
     assert cp.broadcast_to(a[0], [4, 3]).shape == (4, 3)
@@ -551,7 +564,8 @@ def test_log2(a: cp.ndarray) -> None:
     assert z.shape == ()
     assert isinstance(cp.log2(np.float32(2)), cp.ndarray)
     out = cp.zeros((2, 3), dtype=np.float32)
-    assert_type(cp.log2(cp.arange(1, 4, dtype=np.float32), out=out), cp.ndarray[tuple[int, int], np.dtype[np.float32]])
+    # assignability check
+    _log2: cp.ndarray[tuple[int, int], np.dtype[np.float32]] = cp.log2(cp.arange(1, 4, dtype=np.float32), out=out)
     assert out.shape == (2, 3)
     assert isinstance(cp.log2, cp.ufunc)
     assert_type(cp.log2.nin, int)

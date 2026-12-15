@@ -8,11 +8,12 @@ import importlib
 import inspect
 import re
 from collections import defaultdict
-from collections.abc import Generator, Iterable, Iterator
+from collections.abc import Callable, Generator, Iterable, Iterator
 from dataclasses import dataclass
 from inspect import Parameter as P
 from pathlib import Path
 from types import ModuleType
+from typing import ParamSpec
 
 import pytest
 
@@ -146,9 +147,12 @@ def _default(p: P) -> object:
         return ...
 
 
-def _runtime_params(obj: object) -> list[P]:
+_A = ParamSpec("_A")  # not `def f[**A]`: tests run on 3.10
+
+
+def _runtime_params(obj: Callable[_A, object]) -> list[P]:
     try:
-        return list(inspect.signature(obj).parameters.values())  # type: ignore[arg-type]
+        return list(inspect.signature(obj).parameters.values())
     except ValueError:
         pass
     # Cython methods embed their signature as the docstring’s first line, e.g. `_ndarray_base.max(self, axis=None) -> …`
