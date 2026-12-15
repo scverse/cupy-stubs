@@ -54,6 +54,7 @@ envs.hatch-check-code.scripts.lint-fix = "prek run -a --no-group=format --no-gro
 envs.hatch-check-fmt.dependencies = [ "prek" ]
 envs.hatch-check-fmt.scripts.format-check = "echo 'try `hatch check fmt --fix`'; false"
 envs.hatch-check-fmt.scripts.format-fix = "prek run -a --group=format --no-group=typecheck"
+envs.hatch-check-types.dependencies = []  # hatch’s defaults pin an old `pyrefly`
 envs.hatch-check-types.scripts.check = [ "mypy", "ty check", "pyrefly check" ]
 envs.hatch-check-types.dependency-groups = [ "typecheck", "test" ]
 envs.hatch-test.post-install-commands = [ "python ci/install-cupy.py" ]
@@ -143,6 +144,8 @@ overrides = [ { module = [ "h5py", "h5py.*" ], follow_untyped_imports = true, im
 [tool.pyrefly]
 python-version = "3.13"
 project-includes = [ "ci", "src", "tests" ]
+# e.g. `cp.float32` is exactly `np.float32`, which `assert_type` can’t spell (`type[np.float32]` includes subclasses)
+errors.assert-type-unspellable-subtype = false
 
 [tool.ty]
 src.include = [ "ci", "src", "tests" ]
